@@ -1,0 +1,15 @@
+.DS_Store
+.venv/
+.env
+.idea/
+.vscode/
+.work/
+__pycache__/
+*.pyc
+artifacts/
+catboost_info/
+data/
+*.parquet
+/answer.csv
+*.zip
+*.bundle
