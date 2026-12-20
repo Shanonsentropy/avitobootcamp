@@ -1,0 +1,91 @@
+[
+  {
+    "models": [
+      "softmax"
+    ],
+    "requests": 16402,
+    "labeled": 6939,
+    "recall100": 0.3964133012386545,
+    "recall10": 0.19157530268714407,
+    "ndcg10": 0.1522784555976973
+  },
+  {
+    "models": [
+      "pair"
+    ],
+    "requests": 16402,
+    "labeled": 6939,
+    "recall100": 0.3964133012386545,
+    "recall10": 0.19003331736887924,
+    "ndcg10": 0.15187617648722707
+  },
+  {
+    "models": [
+      "continue"
+    ],
+    "requests": 16402,
+    "labeled": 6939,
+    "recall100": 0.3964133012386545,
+    "recall10": 0.19094602536945665,
+    "ndcg10": 0.15230729861464362
+  },
+  {
+    "models": [
+      "yeti"
+    ],
+    "requests": 16402,
+    "labeled": 6939,
+    "recall100": 0.3964133012386545,
+    "recall10": 0.18865211557056702,
+    "ndcg10": 0.1511838190272842
+  },
+  {
+    "models": [
+      "normalized"
+    ],
+    "requests": 16402,
+    "labeled": 6939,
+    "recall100": 0.3964133012386545,
+    "recall10": 0.19229716074334272,
+    "ndcg10": 0.1530103504895376
+  },
+  {
+    "models": [
+      "softmax",
+      "pair",
+      "continue",
+      "yeti"
+    ],
+    "requests": 16402,
+    "labeled": 6939,
+    "recall100": 0.3964133012386545,
+    "recall10": 0.1929883119143747,
+    "ndcg10": 0.1537312839632057
+  },
+  {
+    "models": [
+      "softmax",
+      "pair",
+      "continue",
+      "yeti",
+      "normalized"
+    ],
+    "requests": 16402,
+    "labeled": 6939,
+    "recall100": 0.3964133012386545,
+    "recall10": 0.19340083597797705,
+    "ndcg10": 0.1539649192001166
+  },
+  {
+    "models": [
+      "softmax",
+      "continue",
+      "normalized"
+    ],
+    "requests": 16402,
+    "labeled": 6939,
+    "recall100": 0.3964133012386545,
+    "recall10": 0.19283140938519666,
+    "ndcg10": 0.15387155073868117
+  }
+]

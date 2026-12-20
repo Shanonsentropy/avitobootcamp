@@ -10,8 +10,10 @@ artifacts/
 catboost_info/
 data/
 *.parquet
-/answer.csv
 /answer_extra.csv
+/answer.csv_extra
 *.zip
 !/answer_extra.zip
 *.bundle
+
+/predictions/

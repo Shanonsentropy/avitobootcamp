@@ -1,5 +1,6 @@
 import argparse
 import hashlib
+from filecmp import cmp
 
 import polars as pl
 
@@ -53,6 +54,9 @@ def check(folder, reference=False):
         raise ValueError("Превышен лимит 5 МБ")
     main = read_answer(folder / "answer.csv", small)
     extra = read_answer(folder / "answer_extra.csv", queries)
+    alias = folder / "answer.csv_extra"
+    if alias.exists() and not cmp(alias, folder / "answer_extra.csv", shallow=False):
+        raise ValueError("answer.csv_extra отличается от answer_extra.csv")
     if main.join(extra, on=main.columns, how="anti").height:
         raise ValueError("Не совпадают ответы на общие запросы")
 

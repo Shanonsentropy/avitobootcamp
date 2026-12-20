@@ -1,11 +1,13 @@
+"""Сравнение с предыдущей моделью на отложенном временном срезе."""
 import numpy as np
 import polars as pl
 
-from src.dataset import build_split
+from advanced.blend import load_rankers, scores as predict_scores, order
+from advanced.splits import ROOT, truth
 from src.metrics import evaluate, summary
 from src.ranking import features, load_model, rerank
 from src.retrieval import batches, retrieve
-from src.settings import SEED, TEST, WORK
+from src.settings import ROOT as PROJECT, SEED, WORK
 
 
 def bootstrap(before, after, repeats=2000):
@@ -32,26 +34,23 @@ def bootstrap(before, after, repeats=2000):
 
 
 def evaluate_test():
-    model = load_model(WORK / "model.cbm")
-    folder = build_split("test", TEST)
-    labels = pl.read_parquet(folder / "labels.parquet")
-    variants = {"region": "pop_rank", "local": "local_rank", "graph": "pair_rank", "mix": None}
-    results = {name: [] for name in [*variants, "catboost"]}
-    for queries, pool, personal in batches(folder):
-        truth = labels.join(queries.select("request_id"), on="request_id", how="semi")
-        for name, source in variants.items():
-            top = retrieve(pool, source)
-            results[name].append(evaluate(queries, truth, top))
-            if name == "mix":
-                ranked = rerank(model, features(top, personal))
-                results["catboost"].append(evaluate(queries, truth, ranked))
-
-    scores = {name: pl.concat(parts) for name, parts in results.items()}
-    table = pl.DataFrame([dict(name=name, **summary(frame)) for name, frame in scores.items()])
-    table.write_csv(WORK / "test.csv")
-    print(table)
-    low, high = bootstrap(scores["mix"], scores["catboost"])
-    print(f"Изменение NDCG@10 после ранжирования, 95% интервал [{low:.5f}, {high:.5f}]")
+    queries, labels = truth("test")
+    models = load_rankers(ROOT)
+    top = pl.read_parquet(ROOT / "test.parquet")
+    new_order = order(predict_scores(top, models), list(models))
+    base = load_model(PROJECT / "advanced/models/baseline.cbm")
+    parts = [rerank(base, features(retrieve(pool), prior)) for _, pool, prior in batches(WORK / "test")]
+    scores = {
+        "previous": evaluate(queries, labels, pl.concat(parts)),
+        "search": evaluate(queries, labels, top),
+        "ranker": evaluate(queries, labels, new_order),
+    }
+    rows = []
+    for name, stats in scores.items():
+        low, high = bootstrap(stats, scores["ranker"])
+        rows.append(dict(name=name, **summary(stats), delta_low=low, delta_high=high))
+        print(rows[-1], flush=True)
+    pl.DataFrame(rows).write_csv(ROOT / "rank_test.csv")
 
 
 if __name__ == "__main__":
