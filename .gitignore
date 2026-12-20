@@ -11,5 +11,7 @@ catboost_info/
 data/
 *.parquet
 /answer.csv
+/answer_extra.csv
 *.zip
+!/answer_extra.zip
 *.bundle
